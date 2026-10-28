@@ -202,9 +202,9 @@ export const localSettings = (): SiteSettings => ({
       en: 'STUDIO (WXZ) · Zheng Canfeng — Designer · Photographer',
     },
     description: {
-      zh: '郑灿峰 — 13年视觉设计师与摄影师。品牌视觉、商业影像、生成式 AI 工作流。',
-      ko: '정찬봉 (郑灿峰) — 13년차 시각 디자이너 · 사진가. 브랜드 비주얼, 상업 영상, 생성형 AI 워크플로.',
-      en: 'Zheng Canfeng — 13-year visual designer and photographer. Brand visuals, commercial film, generative AI workflow.',
+      zh: '郑灿峰 — 视觉设计师与摄影师。品牌视觉、商业影像、生成式 AI 工作流。',
+      ko: '정찬봉 (郑灿峰) — 시각 디자이너 · 사진가. 브랜드 비주얼, 상업 영상, 생성형 AI 워크플로.',
+      en: 'Zheng Canfeng — visual designer and photographer. Brand visuals, commercial film, generative AI workflow.',
     },
     shareImage: { url: 'profile.png' },
   },

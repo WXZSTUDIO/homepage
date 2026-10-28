@@ -54,7 +54,7 @@ const MetricTile: React.FC<{ m: any; run: boolean; icon: any; unit: string }> = 
       </span>
       <div>
         <div className="text-4xl sm:text-5xl text-paper font-light tracking-tight leading-none tabular-nums">
-          {n.toLocaleString()}
+          {n}
           {suffix}
         </div>
         <div className="eyebrow mt-2.5">{unit}</div>
