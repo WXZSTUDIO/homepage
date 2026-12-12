@@ -238,6 +238,20 @@
     height: calc(1058 * var(--u));
   }
 
+  /* Playback toggle — sits above the film, clear of the bottom copy. */
+  .video-toggle {
+    width: 40px;
+    height: 40px;
+    right: calc(24px + env(safe-area-inset-right, 0px));
+    bottom: calc(96 * var(--u));
+    background: rgba(5, 5, 5, 0.45);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .video-toggle:hover {
+    background: rgba(5, 5, 5, 0.68);
+  }
+
   /* Video plane — edge-to-edge behind everything */
   .plate {
     position: absolute;
@@ -713,6 +727,13 @@
     font-size: 0.95rem;
     line-height: 1.55;
     margin-top: 18px;
+  }
+  /* On mobile the stage is an auto-height flow column: anchor the control
+     to the lower-right of the film band rather than the desktop unit grid. */
+  .video-toggle {
+    bottom: auto;
+    top: calc(80px + env(safe-area-inset-top, 0px) + 56vw);
+    right: 16px;
   }
   .hero-flow {
     position: relative;

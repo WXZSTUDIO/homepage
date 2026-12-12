@@ -84,34 +84,37 @@ const StrengthsSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.strengths-title-line',
-        { yPercent: 110, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.2,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
-        }
-      );
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          '.strengths-title-line',
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1.2,
+            ease: 'expo.out',
+            scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
+          }
+        );
 
-      gsap.fromTo(
-        '.strengths-card',
-        { y: 30, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.9,
-          ease: 'power3.out',
-          stagger: 0.08,
-          scrollTrigger: { trigger: '.strengths-grid-trigger', start: 'top 80%' }
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+        gsap.fromTo(
+          '.strengths-card',
+          { y: 30, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+            stagger: 0.08,
+            scrollTrigger: { trigger: '.strengths-grid-trigger', start: 'top 80%' }
+          }
+        );
+      }, sectionRef);
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
   }, [language]);
 
   const pillars: { kicker: string; title: string; desc: string }[] =

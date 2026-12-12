@@ -89,34 +89,40 @@ const ExperienceSection: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.exp-title-line',
-        { yPercent: 110, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.2,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
-        }
-      );
+    /* Gate every transform/opacity tween behind the motion preference.
+       gsap.matchMedia reverts its context when the query flips to reduce,
+       so reduced-motion users keep elements at their natural, visible state. */
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          '.exp-title-line',
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1.2,
+            ease: 'expo.out',
+            scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
+          }
+        );
 
-      gsap.fromTo(
-        '.exp-stagger-item',
-        { y: 30, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.85,
-          ease: 'power3.out',
-          stagger: 0.08,
-          scrollTrigger: { trigger: '.exp-content-trigger', start: 'top 82%' }
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+        gsap.fromTo(
+          '.exp-stagger-item',
+          { y: 30, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'power3.out',
+            stagger: 0.08,
+            scrollTrigger: { trigger: '.exp-content-trigger', start: 'top 82%' }
+          }
+        );
+      }, sectionRef);
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
   }, [language]);
 
   const email = profile.email || 'ro3eandcat@gmail.com';

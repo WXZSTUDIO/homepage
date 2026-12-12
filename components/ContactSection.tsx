@@ -37,22 +37,25 @@ const ContactSection: React.FC = () => {
   });
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.contact-title-line',
-        { yPercent: 110, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.2,
-          ease: 'expo.out',
-          stagger: 0.1,
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          '.contact-title-line',
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1.2,
+            ease: 'expo.out',
+            stagger: 0.1,
+            scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
+          }
+        );
+      }, sectionRef);
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
   }, [language]);
 
   /* CMS channels win; the hardcoded values stay as the fallback. */
@@ -80,22 +83,42 @@ const ContactSection: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
+
+    /* Real delivery with no account, key or backend: hand the inquiry to
+       the visitor's own mail app, pre-filled to the studio inbox. The
+       success state never claims "sent" — it asks them to press send. */
+    const typeLabels: Record<string, Record<string, string>> = {
+      zh: { video: '商业视频', brand: '品牌视觉', china: '中国市场本地化', ai: '生成式 AI 视觉' },
+      ko: { video: '상업 영상', brand: '브랜드 비주얼', china: '중국 시장 현지화', ai: '생성형 AI 비주얼' },
+      en: { video: 'Commercial Video', brand: 'Brand Visual', china: 'China Market Localization', ai: 'Generative AI Visual' },
+    };
+    const lang = language === 'ko' ? 'ko' : (language as string) === 'en' ? 'en' : 'zh';
+    const typeText = formData.budget
+      ? typeLabels[lang][formData.budget] || formData.budget
+      : '-';
+    const subject = `[Website Inquiry] ${formData.name}${formData.brand ? ` · ${formData.brand}` : ''}`;
+    const body = [
+      `Name / 이름 / 姓名: ${formData.name}`,
+      `Email: ${formData.email}`,
+      `Brand / 브랜드 / 品牌: ${formData.brand || '-'}`,
+      `Type / 유형 / 类型: ${typeText}`,
+      '',
+      formData.message,
+    ].join('\n');
+
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setFormSubmitted(true);
-    setTimeout(() => {
-      setFormSubmitted(false);
-      setFormData({ name: '', email: '', brand: '', budget: '', message: '' });
-    }, 4000);
   };
 
   const copiedText = ui.experience?.copied || 'Copied';
   const naverDocText = ui.contact?.naverDocLink || ui.nav?.portfolioDoc || 'Portfolio';
   const messageTitleText = ui.contact?.messageTitle || ui.contact?.formTitle || 'Project Inquiry';
   const successTitleText =
-    ui.contact?.submittedTitle || ui.contact?.successTitle || 'Message Sent';
+    ui.contact?.submittedTitle || ui.contact?.successTitle || 'Your email is ready';
   const successDescText =
     ui.contact?.submittedDesc ||
     ui.contact?.successDesc ||
-    'Thank you for reaching out. We will reply within 24 hours.';
+    'Your mail app is opening with the inquiry filled in. Please review and press send.';
   const emailLabelText = ui.contact?.emailLabel || ui.contact?.contactLabel || 'Email or Phone *';
   const emailPlaceholderText =
     ui.contact?.emailPlaceholder || ui.contact?.contactPlaceholder || 'contact@brand.com';

@@ -17,9 +17,11 @@ const MainApp: React.FC = () => {
   const [activeSection, setActiveSection] = useState('hero');
   const { heavy } = useMotionProfile();
 
-  // Opening intro runs once per session
+  // Opening intro runs once per session. Visitors who asked for reduced
+  // motion skip it entirely — it is a sequence of curtain/opacity tweens.
   const [isIntroDone, setIsIntroDone] = useState<boolean>(() => {
     try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
       return sessionStorage.getItem('seen_opening_intro') === 'true';
     } catch {
       return false;

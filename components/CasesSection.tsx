@@ -455,32 +455,36 @@ const CasesSection: React.FC = () => {
   const selectedItem = selected?.item ?? null;
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.cases-title-line',
-        { yPercent: 110, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.2,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' },
-        }
-      );
-      gsap.fromTo(
-        '.case-card',
-        { y: 26, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: 'power3.out',
-          stagger: 0.045,
-          scrollTrigger: { trigger: '.cases-grid', start: 'top 85%' },
-        }
-      );
-    }, sectionRef);
-    return () => ctx.revert();
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          '.cases-title-line',
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1.2,
+            ease: 'expo.out',
+            scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' },
+          }
+        );
+        gsap.fromTo(
+          '.case-card',
+          { y: 26, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: 'power3.out',
+            stagger: 0.045,
+            scrollTrigger: { trigger: '.cases-grid', start: 'top 85%' },
+          }
+        );
+      }, sectionRef);
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
   }, [language]);
 
   /* Keep the URL in sync so a refresh / shared link re-opens the piece. */
