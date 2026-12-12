@@ -5,6 +5,7 @@ import { projectToCaseItem } from '../data/adapt';
 import { getProjectBySlug } from '../data/content';
 import type { CaseItem } from '../cases';
 import type { Project } from '../data/types';
+import type { Language } from '../i18n';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Close, Heart, Bookmark, ChevronLeft, ChevronRight } from './Icons';
@@ -169,10 +170,13 @@ const TvcMedia: React.FC<{
 /* Length of each muted preview segment, seconds. */
 const SEGMENT_LEN = 4.5;
 
-const compact = (n: number, lang: 'zh' | 'ko'): string => {
-  if (n >= 10000) {
+const compact = (n: number, lang: Language): string => {
+  if (n >= 10000 && lang !== 'en') {
     const v = (n / 10000).toFixed(1).replace(/\.0$/, '');
     return `${v}${lang === 'ko' ? '만' : '万'}`;
+  }
+  if (n >= 1000 && lang === 'en') {
+    return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
   }
   return n.toLocaleString();
 };
@@ -182,7 +186,7 @@ const compact = (n: number, lang: 'zh' | 'ko'): string => {
    While mounted it plays muted ~4.5s segments from random offsets. */
 const FilmPreview: React.FC<{
   item: CaseItem;
-  lang: 'zh' | 'ko';
+  lang: Language;
   paused: boolean;
   onOpen: (item: CaseItem) => void;
 }> = ({ item, lang, paused, onOpen }) => {
@@ -267,7 +271,7 @@ const FilmPreview: React.FC<{
 
 const FilmCarousel: React.FC<{
   items: CaseItem[];
-  lang: 'zh' | 'ko';
+  lang: Language;
   paused: boolean;
   onOpen: (item: CaseItem) => void;
 }> = ({ items, lang, paused, onOpen }) => {
@@ -337,7 +341,7 @@ const FilmCarousel: React.FC<{
 
 /* Detail blocks — the ordered media modules edited in the CMS.
    Falls back to the cover so a project without blocks still renders. */
-const DetailBlocks: React.FC<{ project?: Project; lang: 'zh' | 'ko' }> = ({ project, lang }) => {
+const DetailBlocks: React.FC<{ project?: Project; lang: Language }> = ({ project, lang }) => {
   const blocks = project?.media?.length
     ? project.media
     : project
@@ -432,7 +436,7 @@ const readSlugFromHash = (): string | null => {
 const CasesSection: React.FC = () => {
   const { ui, language } = useLanguage();
   const { projects, t } = useSiteContent();
-  const lang = language as 'zh' | 'ko';
+  const lang: Language = language;
   const sectionRef = useRef<HTMLElement>(null);
 
   const items = React.useMemo(
@@ -550,7 +554,7 @@ const CasesSection: React.FC = () => {
       key={item.id}
       onClick={() => open(item)}
       className="case-card group mb-3 md:mb-4 break-inside-avoid w-full text-left cursor-pointer"
-      aria-label={item.title[language as 'zh' | 'ko']}
+      aria-label={item.title[lang]}
     >
       <div className="relative overflow-hidden rounded-xl bg-white/[0.03] border border-rule-soft">
         <CaseImage item={item} />
@@ -559,11 +563,11 @@ const CasesSection: React.FC = () => {
 
       <div className="pt-3 px-0.5 flex items-center justify-between gap-3">
         <div className="text-[13.5px] leading-snug text-paper-70 group-hover:text-paper transition-colors truncate">
-          {item.title[language as 'zh' | 'ko']}
+          {item.title[lang]}
         </div>
         <span className="inline-flex items-center gap-1 shrink-0 text-[11px] text-faint">
           <Heart size={11} strokeWidth={1.7} />
-          {item.tag[language as 'zh' | 'ko']}
+          {item.tag[lang]}
         </span>
       </div>
     </button>
@@ -596,8 +600,8 @@ const CasesSection: React.FC = () => {
               <TvcMedia item={tvcEntry.item} paused={!!selectedItem} onOpen={open} />
               <div className="eyebrow text-[10px] text-faint mt-7">{ui.projects.tvcRole}</div>
               <h3 className="tvc-title">
-                {tvcEntry.item.brand?.[language as 'zh' | 'ko'] ||
-                  tvcEntry.item.title[language as 'zh' | 'ko']}
+                {tvcEntry.item.brand?.[lang] ||
+                  tvcEntry.item.title[lang]}
               </h3>
               <p className="tvc-intro">
                 {t(tvcEntry.project.description) || ui.projects.tvcIntro}
@@ -665,7 +669,7 @@ const CasesSection: React.FC = () => {
 
               <div className="pt-6">
                 <span className="text-paper text-sm sm:text-base">
-                  {selectedItem.title[language as 'zh' | 'ko']}
+                  {selectedItem.title[lang]}
                 </span>
                 {selected?.project?.year && (
                   <span className="ml-3 text-xs text-faint">{selected.project.year}</span>

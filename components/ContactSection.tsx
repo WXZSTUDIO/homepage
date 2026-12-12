@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../LanguageContext';
+import type { Language } from '../i18n';
 import { useResume, useSettings } from '../ContentContext';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -92,7 +93,7 @@ const ContactSection: React.FC = () => {
       ko: { video: '상업 영상', brand: '브랜드 비주얼', china: '중국 시장 현지화', ai: '생성형 AI 비주얼' },
       en: { video: 'Commercial Video', brand: 'Brand Visual', china: 'China Market Localization', ai: 'Generative AI Visual' },
     };
-    const lang = language === 'ko' ? 'ko' : (language as string) === 'en' ? 'en' : 'zh';
+    const lang: Language = language;
     const typeText = formData.budget
       ? typeLabels[lang][formData.budget] || formData.budget
       : '-';

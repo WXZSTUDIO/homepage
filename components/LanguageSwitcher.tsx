@@ -8,6 +8,7 @@ const LanguageSwitcher: React.FC<{ isMobile?: boolean }> = () => {
   const options: { id: Language; label: string }[] = [
     { id: 'ko', label: 'KR' },
     { id: 'zh', label: 'CN' },
+    { id: 'en', label: 'EN' },
   ];
 
   return (
@@ -28,12 +29,13 @@ const LanguageSwitcher: React.FC<{ isMobile?: boolean }> = () => {
             <button
               type="button"
               onClick={() => setLanguage(opt.id)}
-              className={`transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center min-w-[28px] min-h-[28px] px-1.5 transition-colors cursor-pointer ${
                 isActive
                   ? 'text-paper'
                   : 'text-faint hover:text-paper'
               }`}
               aria-pressed={isActive}
+              aria-label={opt.label}
             >
               {opt.label}
             </button>

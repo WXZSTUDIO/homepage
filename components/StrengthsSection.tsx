@@ -47,10 +47,10 @@ const AdobeTile: React.FC<{ text: string; size?: number }> = ({ text, size = 17 
 
 /* Owned kit — four lines, nothing more: 相机 / 脚架 / 稳定器 / 麦克 */
 const GEAR_ITEMS = [
-  { label: { zh: '相机', ko: '카메라' }, spec: 'Sony A7M4', logo: 'sony', icon: Camera },
-  { label: { zh: '脚架', ko: '삼각대' }, spec: 'Tripod', icon: Tripod },
-  { label: { zh: '稳定器', ko: '짐벌' }, spec: 'DJI RS', logo: 'dji', icon: Gimbal },
-  { label: { zh: '麦克', ko: '마이크' }, spec: 'Wireless Mic', icon: Mic },
+  { label: { zh: '相机', ko: '카메라', en: 'Camera' }, spec: 'Sony A7M4', logo: 'sony', icon: Camera },
+  { label: { zh: '脚架', ko: '삼각대', en: 'Tripod' }, spec: 'Tripod', icon: Tripod },
+  { label: { zh: '稳定器', ko: '짐벌', en: 'Gimbal' }, spec: 'DJI RS', logo: 'dji', icon: Gimbal },
+  { label: { zh: '麦克', ko: '마이크', en: 'Microphone' }, spec: 'Wireless Mic', icon: Mic },
 ];
 
 type Tool = {
@@ -119,7 +119,7 @@ const StrengthsSection: React.FC = () => {
 
   const pillars: { kicker: string; title: string; desc: string }[] =
     (ui.strengths as any).pillars || [];
-  const lang = (language === 'ko' ? 'ko' : 'zh') as 'zh' | 'ko';
+  const lang = language;
 
   return (
     <section

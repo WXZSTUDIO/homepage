@@ -38,7 +38,7 @@ const HeroSection: React.FC = () => {
   const playLabel =
     language === 'ko'
       ? isPlaying ? '배경 영상 일시정지' : '배경 영상 재생'
-      : (language as string) === 'en'
+      : language === 'en'
         ? isPlaying ? 'Pause background video' : 'Play background video'
         : isPlaying ? '暂停背景视频' : '播放背景视频';
 

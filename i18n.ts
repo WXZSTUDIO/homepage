@@ -1,12 +1,12 @@
 // Complete Multilingual Data & Localization System (ZH / EN / KO)
 
-export type Language = 'zh' | 'ko';
+export type Language = 'zh' | 'ko' | 'en';
 
 export const getInitialLanguage = (): Language => {
   if (typeof window === 'undefined') return 'ko';
   try {
     const saved = localStorage.getItem('app_lang') as Language;
-    if (saved === 'zh' || saved === 'ko') return saved;
+    if (saved === 'zh' || saved === 'ko' || saved === 'en') return saved;
   } catch (e) {
     // private mode
   }
