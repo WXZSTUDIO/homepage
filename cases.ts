@@ -131,7 +131,7 @@ export const CASES: CaseItem[] = [
     type: 'video',
     src: frame('v08'),
     videoSrc: vid('v08'),
-    title: { zh: 'HY · 李敏镐见面会展位设计', ko: 'HY · 프로젝트 윌 팬미팅 부스' },
+    title: { zh: 'HY Will · 李敏镐见面会展位设计', ko: 'HY · 프로젝트 윌 팬미팅 부스' },
     tag: { zh: '空间', ko: '공간' },
   },
   {
