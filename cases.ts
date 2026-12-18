@@ -47,7 +47,7 @@ export const CASES: CaseItem[] = [
     type: 'video',
     src: frame('v01'),
     videoSrc: vid('v01'),
-    title: { zh: '花妍 FLAVO 系列 · Beauty Festa', ko: '화해 플라보 시리즈 · 뷰티 페스타' },
+    title: { zh: '化解 FLAVO 系列 · Beauty Festa', ko: '화해 플라보 시리즈 · 뷰티 페스타' },
     tag: { zh: '视频', ko: '영상' },
   },
   {
@@ -304,7 +304,7 @@ const FILM_META: Record<
   string,
   { brand: { zh: string; ko: string }; likes: number; saves: number }
 > = {
-  p03: { brand: { zh: '花妍 FLAVO', ko: '화해' }, likes: 24300, saves: 3120 },
+  p03: { brand: { zh: '化解 FLAVO', ko: '화해' }, likes: 24300, saves: 3120 },
   p04: { brand: { zh: 'Portré × Paul and Joe', ko: '포트레 × 폴앤조' }, likes: 18700, saves: 2480 },
   p06: { brand: { zh: 'KERASYS', ko: '케라시스' }, likes: 31500, saves: 4260 },
   p08: { brand: { zh: 'VITALBEAUTIE', ko: '바이탈뷰티' }, likes: 12900, saves: 1740 },
