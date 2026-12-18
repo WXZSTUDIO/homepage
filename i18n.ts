@@ -759,6 +759,12 @@ export const I18N_UI = {
       bio: '视觉传达设计专业出身，具备扎实的视觉传达设计基础。2012 年起持续从事视觉设计与影像制作，涵盖策划大纲、实地拍摄、后期剪辑调色、平面设计到线下印刷交付等主要环节。',
       careerHistory: '职业履历与商业实绩',
       naverPortfolio: '作品集下载',
+      carousel: {
+        label: '个人工作照轮播',
+        prev: '上一张',
+        next: '下一张',
+        slide: '第 {cur} 张，共 {total} 张',
+      },
     },
     projects: {
       tag: '精选商业案例',
@@ -928,6 +934,12 @@ export const I18N_UI = {
       bio: 'Trained in visual communication design. Working across planning, filming, editing, graphic design and print delivery for brand clients since 2012.',
       careerHistory: 'Professional Experience',
       naverPortfolio: 'Download Portfolio',
+      carousel: {
+        label: 'Work photos carousel',
+        prev: 'Previous photo',
+        next: 'Next photo',
+        slide: 'Photo {cur} of {total}',
+      },
     },
     projects: {
       tag: 'Curated Portfolio',
@@ -1097,6 +1109,12 @@ export const I18N_UI = {
       bio: '디자인을 전공하며 시각적 사고의 기초를 다졌고, 기획부터 촬영, 편집, 그래픽, 오프라인 출력까지 직접 진행합니다.',
       careerHistory: '경력 사항 및 실무 성과',
       naverPortfolio: '포트폴리오 다운로드',
+      carousel: {
+        label: '작업 사진 슬라이드',
+        prev: '이전 사진',
+        next: '다음 사진',
+        slide: '{total}장 중 {cur}번째 사진',
+      },
     },
     projects: {
       tag: '주요 포트폴리오',

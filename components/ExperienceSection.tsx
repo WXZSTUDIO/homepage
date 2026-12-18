@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../LanguageContext';
 import { useResume, useSiteContent } from '../ContentContext';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Mail, Copy, Check, Calendar, Package, TrendingUp, Camera, Pin } from './Icons';
+import { Mail, Copy, Check, Calendar, Package, TrendingUp, Camera, Pin, ChevronLeft, ChevronRight } from './Icons';
 
 /* Metric → icon. Silver numerals, one icon each, no colour noise. */
 const METRICS = [
@@ -12,6 +12,111 @@ const METRICS = [
   { icon: TrendingUp },
   { icon: Camera },
 ];
+
+/* Work-photo carousel replacing the static portrait. Cross-fades a small
+   set of stills, autoplays on a gentle interval, pauses on hover/focus, and
+   honours prefers-reduced-motion (no timer, no cross-fade). */
+const WORK_PHOTOS = [
+  { src: '/profile-work-1.webp', alt: 'Desk · colour grading' },
+  { src: '/profile-work-2.webp', alt: 'Reviewing prints at the desk' },
+  { src: '/profile-work-3.webp', alt: 'Camera setup in the studio' },
+];
+
+const ProfileCarousel: React.FC<{ name: string; c: any }> = ({ name, c }) => {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const total = WORK_PHOTOS.length;
+
+  const go = useCallback((dir: number) => {
+    setIndex((i) => (i + dir + total) % total);
+  }, [total]);
+
+  /* Autoplay only when motion is allowed, not paused, and the card is on screen. */
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = rootRef.current;
+    if (!el) return;
+    let visible = false;
+    const io = new IntersectionObserver(
+      ([e]) => { visible = e.isIntersecting; },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    const id = window.setInterval(() => {
+      if (visible && !document.hidden) setIndex((i) => (i + 1) % total);
+    }, 4800);
+    return () => { io.disconnect(); window.clearInterval(id); };
+  }, [paused, total]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      className="profile-carousel"
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={c?.label}
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="profile-carousel-frame">
+        {WORK_PHOTOS.map((photo, i) => (
+          <img
+            key={photo.src}
+            src={photo.src}
+            alt={i === index ? `${name} — ${photo.alt}` : ''}
+            aria-hidden={i === index ? undefined : true}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            draggable={false}
+            className={`profile-carousel-slide${i === index ? ' is-active' : ''}`}
+          />
+        ))}
+      </div>
+      <div className="profile-carousel-controls">
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          className="carousel-arrow profile-carousel-arrow"
+          aria-label={c?.prev}
+        >
+          <ChevronLeft size={16} />
+        </button>
+        <div className="profile-carousel-dots" aria-hidden="true">
+          {WORK_PHOTOS.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              tabIndex={-1}
+              onClick={() => setIndex(i)}
+              className={`profile-carousel-dot${i === index ? ' is-active' : ''}`}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          className="carousel-arrow profile-carousel-arrow"
+          aria-label={c?.next}
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+      <span className="sr-only" aria-live="polite">
+        {c?.slide?.replace('{cur}', String(index + 1)).replace('{total}', String(total))}
+      </span>
+    </div>
+  );
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -126,7 +231,6 @@ const ExperienceSection: React.FC = () => {
   }, [language]);
 
   const email = profile.email || 'ro3eandcat@gmail.com';
-  const avatar = profile.avatar?.url || 'profile.png';
   const displayName = profile.name || 'ZHENG CANFENG';
   const nameLines = displayName.split(/\s+/).filter(Boolean);
   const location = t(profile.location) || 'Seoul, KR';
@@ -161,15 +265,7 @@ const ExperienceSection: React.FC = () => {
         <div className="exp-content-trigger grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* Identity */}
           <div className="lg:col-span-4 exp-stagger-item tile p-7 md:p-8">
-            <img
-              src={avatar}
-              srcSet={profile.avatar?.srcSet}
-              sizes="(max-width: 1023px) 80vw, 260px"
-              alt={displayName}
-              loading="lazy"
-              draggable={false}
-              className="w-full max-w-[260px] rounded-xl"
-            />
+            <ProfileCarousel name={displayName} c={ui.experience?.carousel} />
             <div className="mt-6 text-[clamp(2.2rem,3.6vw,3rem)] leading-[1.05] text-paper font-medium tracking-tight">
               {nameLines.map((line, i) => (
                 <React.Fragment key={i}>
