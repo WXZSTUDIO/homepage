@@ -17,9 +17,12 @@ const METRICS = [
    set of stills, autoplays on a gentle interval, pauses on hover/focus, and
    honours prefers-reduced-motion (no timer, no cross-fade). */
 const WORK_PHOTOS = [
-  { src: '/profile-work-1.webp', alt: 'Desk · colour grading' },
-  { src: '/profile-work-2.webp', alt: 'Reviewing prints at the desk' },
-  { src: '/profile-work-3.webp', alt: 'Camera setup in the studio' },
+  // Relative paths: the site is deployed under a project path
+  // (wxzstudio.github.io/homepage) with Vite base './'. A leading slash
+  // would resolve against the domain root and 404.
+  { src: `${import.meta.env.BASE_URL}profile-work-1.webp`, alt: 'Desk · colour grading' },
+  { src: `${import.meta.env.BASE_URL}profile-work-2.webp`, alt: 'Reviewing prints at the desk' },
+  { src: `${import.meta.env.BASE_URL}profile-work-3.webp`, alt: 'Camera setup in the studio' },
 ];
 
 const ProfileCarousel: React.FC<{ name: string; c: any }> = ({ name, c }) => {
