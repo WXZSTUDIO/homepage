@@ -69,7 +69,7 @@ const MainApp: React.FC = () => {
 
       <Navbar activeSection={activeSection} />
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* 1. Cover — full-bleed video, one headline, one action, partner strip */}
         <HeroSection />
 

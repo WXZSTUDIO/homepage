@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../LanguageContext';
 import { useResume, useSiteContent } from '../ContentContext';
+import { tweenWillChange } from '../lib/motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Mail, Copy, Check, Calendar, Package, TrendingUp, Camera, Pin, ChevronLeft, ChevronRight } from './Icons';
+import { Mail, Copy, Check, Calendar, Package, TrendingUp, Camera, Pin, ChevronLeft, ChevronRight, Pause, Play } from './Icons';
 
 /* Metric → icon. Silver numerals, one icon each, no colour noise. */
 const METRICS = [
@@ -20,16 +21,27 @@ const WORK_PHOTOS = [
   // Relative paths: the site is deployed under a project path
   // (wxzstudio.github.io/homepage) with Vite base './'. A leading slash
   // would resolve against the domain root and 404.
-  { src: `${import.meta.env.BASE_URL}profile-work-1.webp`, alt: 'Desk · colour grading' },
-  { src: `${import.meta.env.BASE_URL}profile-work-2.webp`, alt: 'Reviewing prints at the desk' },
-  { src: `${import.meta.env.BASE_URL}profile-work-3.webp`, alt: 'Camera setup in the studio' },
+  `${import.meta.env.BASE_URL}profile-work-1.webp`,
+  `${import.meta.env.BASE_URL}profile-work-2.webp`,
+  `${import.meta.env.BASE_URL}profile-work-3.webp`,
 ];
 
 const ProfileCarousel: React.FC<{ name: string; c: any }> = ({ name, c }) => {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [interactionPaused, setInteractionPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const rootRef = useRef<HTMLDivElement>(null);
   const total = WORK_PHOTOS.length;
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const go = useCallback((dir: number) => {
     setIndex((i) => (i + dir + total) % total);
@@ -37,8 +49,7 @@ const ProfileCarousel: React.FC<{ name: string; c: any }> = ({ name, c }) => {
 
   /* Autoplay only when motion is allowed, not paused, and the card is on screen. */
   useEffect(() => {
-    if (paused) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (userPaused || interactionPaused || reducedMotion) return;
     const el = rootRef.current;
     if (!el) return;
     let visible = false;
@@ -51,7 +62,7 @@ const ProfileCarousel: React.FC<{ name: string; c: any }> = ({ name, c }) => {
       if (visible && !document.hidden) setIndex((i) => (i + 1) % total);
     }, 4800);
     return () => { io.disconnect(); window.clearInterval(id); };
-  }, [paused, total]);
+  }, [userPaused, interactionPaused, reducedMotion, total]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
@@ -67,17 +78,23 @@ const ProfileCarousel: React.FC<{ name: string; c: any }> = ({ name, c }) => {
       aria-label={c?.label}
       tabIndex={0}
       onKeyDown={onKeyDown}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onMouseEnter={() => setInteractionPaused(true)}
+      onMouseLeave={() => setInteractionPaused(false)}
+      onFocus={(e) => {
+        if (!(e.target as HTMLElement).closest('.profile-carousel-pause')) {
+          setInteractionPaused(true);
+        }
+      }}
+      onBlur={() => setInteractionPaused(false)}
     >
       <div className="profile-carousel-frame">
-        {WORK_PHOTOS.map((photo, i) => (
+        {WORK_PHOTOS.map((src, i) => (
           <img
-            key={photo.src}
-            src={photo.src}
-            alt={i === index ? `${name} — ${photo.alt}` : ''}
+            key={src}
+            src={src}
+            width={1536}
+            height={1024}
+            alt={i === index ? `${name} — ${c?.alts?.[i] ?? ''}` : ''}
             aria-hidden={i === index ? undefined : true}
             loading={i === 0 ? 'eager' : 'lazy'}
             draggable={false}
@@ -94,25 +111,39 @@ const ProfileCarousel: React.FC<{ name: string; c: any }> = ({ name, c }) => {
         >
           <ChevronLeft size={16} />
         </button>
-        <div className="profile-carousel-dots" aria-hidden="true">
+        <div className="profile-carousel-dots">
           {WORK_PHOTOS.map((_, i) => (
             <button
               key={i}
               type="button"
-              tabIndex={-1}
               onClick={() => setIndex(i)}
+              aria-label={c?.goTo?.replace('{cur}', String(i + 1))}
+              aria-current={i === index ? 'true' : undefined}
               className={`profile-carousel-dot${i === index ? ' is-active' : ''}`}
             />
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          className="carousel-arrow profile-carousel-arrow"
-          aria-label={c?.next}
-        >
-          <ChevronRight size={16} />
-        </button>
+        <div className="flex items-center gap-1.5">
+          {!reducedMotion && (
+            <button
+              type="button"
+              onClick={() => setUserPaused((v) => !v)}
+              className="carousel-arrow profile-carousel-arrow profile-carousel-pause"
+              aria-pressed={userPaused}
+              aria-label={userPaused ? c?.play : c?.pause}
+            >
+              {userPaused ? <Play size={14} /> : <Pause size={14} />}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => go(1)}
+            className="carousel-arrow profile-carousel-arrow"
+            aria-label={c?.next}
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
       </div>
       <span className="sr-only" aria-live="polite">
         {c?.slide?.replace('{cur}', String(index + 1)).replace('{total}', String(total))}
@@ -211,6 +242,7 @@ const ExperienceSection: React.FC = () => {
             opacity: 1,
             duration: 1.2,
             ease: 'expo.out',
+            ...tweenWillChange,
             scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
           }
         );

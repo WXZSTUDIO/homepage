@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useLanguage } from '../LanguageContext';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { tweenWillChange } from '../lib/motion';
 import {
   Camera, Tripod, Gimbal, Mic,
   Cpu, Sparkle, Clapper,
@@ -95,6 +96,7 @@ const StrengthsSection: React.FC = () => {
             opacity: 1,
             duration: 1.2,
             ease: 'expo.out',
+            ...tweenWillChange,
             scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
           }
         );

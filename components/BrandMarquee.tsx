@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../LanguageContext';
 import { useResume } from '../ContentContext';
+import { Pause, Play } from './Icons';
 
 /* Full client wall — the below-fold companion to the hero strip.
    Real marks, extracted to white alpha; drifting once.
@@ -111,48 +112,66 @@ const buildStrip = (
 const BrandMarquee: React.FC = () => {
   const { ui } = useLanguage();
   const { clients } = useResume();
+  const [paused, setPaused] = useState(false);
   const base = buildStrip(clients, BRANDS);
   const strip = [...base, ...base];
 
   return (
     <section
-      aria-label="Brands served"
+      aria-label={ui.hero.brandsLabel}
       className="relative border-y border-rule-soft py-10 md:py-12 overflow-hidden select-none"
     >
       <div className="max-w-1700 mx-auto px-6 md:px-12 mb-7 flex items-center justify-between">
         <span className="eyebrow flex items-center gap-3">
           <span className="w-1.5 h-1.5 rounded-full bg-strip inline-block" aria-hidden="true" />
-          2013 — 2026
+          2012 — 2026
         </span>
+        <button
+          type="button"
+          onClick={() => setPaused((v) => !v)}
+          aria-pressed={paused}
+          aria-label={paused ? ui.hero.marqueePlay : ui.hero.marqueePause}
+          className="marquee-pause chip h-8 min-w-8 px-2 text-paper-70 hover:text-paper cursor-pointer transition-colors duration-200"
+        >
+          {paused ? <Play size={12} /> : <Pause size={12} />}
+        </button>
       </div>
 
       <div className="relative">
         <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 md:w-32 z-10 bg-gradient-to-r from-[#050505] to-transparent" />
         <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 md:w-32 z-10 bg-gradient-to-l from-[#050505] to-transparent" />
 
-        <div className="marquee-track flex w-max items-center gap-14 md:gap-20 px-6 md:px-12">
-          {strip.map((brand, i) => (
-            <React.Fragment key={`brand-${i}`}>
-              {brand.kind === 'img' ? (
-                <img
-                  src={brand.src}
-                  srcSet={brand.srcSet}
-                  sizes="120px"
-                  alt={brand.alt}
-                  loading="lazy"
-                  draggable={false}
-                  className={`${brand.h} w-auto object-contain transition-all duration-300 ${
-                    brand.white
-                      ? 'opacity-45 hover:opacity-90'
-                      : 'brightness-0 invert opacity-40 hover:opacity-90'
-                  }`}
-                />
-              ) : (
-                <span className="whitespace-nowrap">{brand.node}</span>
-              )}
-              <span className="shrink-0 w-1 h-1 rounded-full bg-rule" aria-hidden="true" />
-            </React.Fragment>
-          ))}
+        <div className={`marquee-track flex w-max items-center gap-14 md:gap-20 px-6 md:px-12${paused ? ' is-paused' : ''}`}>
+          {strip.map((brand, i) => {
+            /* The second copy is purely visual for a seamless loop — hide it
+               from assistive tech so every client is announced once. */
+            const duplicate = i >= base.length;
+            return (
+              <React.Fragment key={`brand-${i}`}>
+                {brand.kind === 'img' ? (
+                  <img
+                    src={brand.src}
+                    srcSet={brand.srcSet}
+                    sizes="120px"
+                    alt={duplicate ? '' : brand.alt}
+                    aria-hidden={duplicate || undefined}
+                    loading="lazy"
+                    draggable={false}
+                    className={`${brand.h} w-auto object-contain transition-[opacity,filter] duration-300 ${
+                      brand.white
+                        ? 'opacity-45 hover:opacity-90'
+                        : 'brightness-0 invert opacity-40 hover:opacity-90'
+                    }`}
+                  />
+                ) : (
+                  <span className="whitespace-nowrap" aria-hidden={duplicate || undefined}>
+                    {brand.node}
+                  </span>
+                )}
+                <span className="shrink-0 w-1 h-1 rounded-full bg-rule" aria-hidden="true" />
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
 

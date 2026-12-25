@@ -113,8 +113,8 @@ const OpeningAnimation: React.FC<OpeningAnimationProps> = ({ onComplete }) => {
 
         <div className="w-40 sm:w-64 h-px bg-rule mt-10 overflow-hidden">
           <div
-            className="h-full bg-paper transition-all duration-75 ease-out"
-            style={{ width: `${progress}%` }}
+            className="h-full w-full origin-left bg-paper transition-transform duration-75 ease-out"
+            style={{ transform: `scaleX(${progress / 100})` }}
           />
         </div>
       </div>

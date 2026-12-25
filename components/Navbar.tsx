@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLanguage } from '../LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
 import { scrollToTarget } from './SmoothScroll';
@@ -36,6 +36,8 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
   const { ui } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);
@@ -67,6 +69,19 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen]);
 
+  /* Move focus into the menu on open, and give it back to the burger on close. */
+  useEffect(() => {
+    if (!isOpen) return;
+    const raf = requestAnimationFrame(() => {
+      menuRef.current?.querySelector<HTMLElement>('a[href], button')?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      const burger = burgerRef.current;
+      if (burger?.isConnected) burger.focus();
+    };
+  }, [isOpen]);
+
   const navItems = [
     { id: 'hero', label: ui.nav.overview },
     { id: 'experience', label: ui.nav.experience },
@@ -82,6 +97,9 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
 
   return (
     <div className={isOpen ? 'is-open' : ''}>
+      <a href="#main-content" className="skip-link">
+        {ui.nav.skipToContent}
+      </a>
       <header
         className={`topbar transition-[backdrop-filter] duration-500 ${
           isScrolled ? 'is-scrolled backdrop-blur-md' : ''
@@ -96,13 +114,13 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
               scrollTo('hero');
             }}
             className="brand-text rise"
-            aria-label="Home"
+            aria-label={ui.nav.home}
           >
             DESIGN BY <b>{ui.nav.brand}</b>
           </a>
 
           {/* Centered links with hairline separators — single line */}
-          <nav className="links rise-nav" aria-label="Primary">
+          <nav className="links rise-nav" aria-label={ui.nav.primary}>
             {navItems.map((item, idx) => (
               <React.Fragment key={item.id}>
                 {idx > 0 && (
@@ -117,6 +135,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
                     scrollTo(item.id);
                   }}
                   className={activeSection === item.id ? 'is-active' : ''}
+                  aria-current={activeSection === item.id ? 'page' : undefined}
                 >
                   {item.label}
                 </a>
@@ -131,10 +150,12 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
 
           {/* Portrait: burger only */}
           <button
+            ref={burgerRef}
             className="burger md:hidden rise"
             onClick={() => setIsOpen((v) => !v)}
             aria-expanded={isOpen}
-            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            aria-controls="mobile-menu"
+            aria-label={isOpen ? ui.nav.closeMenu : ui.nav.openMenu}
           >
             <i />
             <i />
@@ -143,7 +164,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
       </header>
 
       {/* Full-screen menu overlay (portrait) */}
-      <nav className="menu" aria-hidden={!isOpen}>
+      <nav id="mobile-menu" ref={menuRef} className="menu" aria-hidden={!isOpen}>
         <div className="flex-1 flex flex-col justify-center px-7 pt-20 pb-10 pb-safe">
           <p className="menu-item eyebrow mb-8">{ui.nav.menu}</p>
           <ul>
@@ -156,6 +177,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
                     scrollTo(item.id);
                   }}
                   className="flex items-center justify-between py-5 text-[26px] min-[380px]:text-[30px] font-medium text-paper tracking-tight"
+                  aria-current={activeSection === item.id ? 'page' : undefined}
                 >
                   {item.label}
                   <ChevronRight size={18} className="text-faint" />

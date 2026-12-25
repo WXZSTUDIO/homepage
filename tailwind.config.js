@@ -26,7 +26,8 @@ export default {
         'paper-70': 'rgba(250, 250, 250, 0.72)',
         'paper-45': 'rgba(250, 250, 250, 0.48)',
         muted: '#a7a6a6',
-        faint: 'rgba(250, 250, 250, 0.38)',
+        // 0.47 over #050505 = 4.62:1, over the tile surface = 4.68:1 (WCAG AA)
+        faint: 'rgba(250, 250, 250, 0.47)',
         nav: '#b6b5b5',
         strip: '#8b8a8a',
         rule: 'rgba(250, 250, 250, 0.13)',

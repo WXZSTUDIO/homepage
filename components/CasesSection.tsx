@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '../LanguageContext';
 import { useSiteContent } from '../ContentContext';
 import { projectToCaseItem } from '../data/adapt';
@@ -10,6 +11,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Close, Heart, Bookmark, ChevronLeft, ChevronRight } from './Icons';
 import { useScrollLock } from '../hooks/useScrollLock';
+import { tweenWillChange } from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -146,7 +148,7 @@ const TvcMedia: React.FC<{
         )}
         <span className="pointer-events-none absolute inset-0 bg-black/20 group-hover:bg-black/5 transition-colors duration-300" />
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="w-12 h-12 rounded-full bg-black/45 border border-white/25 backdrop-blur-sm flex items-center justify-center text-paper/90 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-all duration-300 group-hover:scale-105">
+          <span className="w-12 h-12 rounded-full bg-black/45 border border-white/25 backdrop-blur-sm flex items-center justify-center text-paper/90 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 group-hover:scale-105">
             <svg
               viewBox="0 0 24 24"
               width="14"
@@ -231,7 +233,7 @@ const FilmPreview: React.FC<{
           <span className="pointer-events-none absolute inset-0 bg-black/25 group-hover:bg-black/10 transition-colors duration-300" />
           {item.videoSrc && (
             <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <span className="w-12 h-12 rounded-full bg-black/45 border border-white/25 backdrop-blur-sm flex items-center justify-center text-paper/90 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-all duration-300 group-hover:scale-105">
+              <span className="w-12 h-12 rounded-full bg-black/45 border border-white/25 backdrop-blur-sm flex items-center justify-center text-paper/90 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 group-hover:scale-105">
                 <svg
                   viewBox="0 0 24 24"
                   width="14"
@@ -457,6 +459,20 @@ const CasesSection: React.FC = () => {
   }, [items, slug, deepProject, lang]);
 
   const selectedItem = selected?.item ?? null;
+  const isLightboxOpen = !!selectedItem;
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -470,6 +486,7 @@ const CasesSection: React.FC = () => {
             opacity: 1,
             duration: 1.2,
             ease: 'expo.out',
+            ...tweenWillChange,
             scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' },
           }
         );
@@ -511,16 +528,52 @@ const CasesSection: React.FC = () => {
     }
   }, []);
 
-  useScrollLock(!!selectedItem, close);
+  useScrollLock(isLightboxOpen, close);
 
+  /* Dialog focus management: move focus in, trap Tab, make the app behind
+     the portal inert, and return focus to whichever card opened it.
+     Escape is handled by useScrollLock. */
   useEffect(() => {
-    if (!selectedItem) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+    if (!isLightboxOpen) return;
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const root = document.getElementById('root');
+    root?.setAttribute('inert', '');
+    closeBtnRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const dialog = lightboxRef.current;
+      if (!dialog) return;
+      const nodes: NodeListOf<HTMLElement> = dialog.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
+      );
+      const focusables: HTMLElement[] = Array.from(nodes).filter(
+        (el: HTMLElement) => el.getClientRects().length > 0
+      );
+      if (!focusables.length) {
+        e.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedItem, close]);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      root?.removeAttribute('inert');
+      const prev = returnFocusRef.current;
+      if (prev?.isConnected) prev.focus();
+    };
+  }, [isLightboxOpen]);
 
   /* Back/forward + pasted deep links. */
   useEffect(() => {
@@ -623,62 +676,71 @@ const CasesSection: React.FC = () => {
         <FilmCarousel items={filmCases} lang={lang} paused={!!selectedItem} onOpen={open} />
       </div>
 
-      {/* Lightbox */}
-      {selectedItem && (
-        <div
-          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#050505]/92 backdrop-blur-sm"
-          onClick={close}
-        >
-          <div className="min-h-full w-full flex items-center justify-center p-4 pb-safe sm:p-10">
-            <div
-              className="relative max-w-3xl w-full"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                onClick={close}
-                className="absolute -top-1 right-0 sm:-top-9 chip w-10 h-10 text-paper/80 hover:text-paper transition-colors cursor-pointer z-10"
-                aria-label={ui.projects.close}
+      {/* Lightbox — portalled to body so the background app can be inert */}
+      {selectedItem &&
+        createPortal(
+          <div
+            ref={lightboxRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedItem.title[lang]}
+            tabIndex={-1}
+            className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#050505]/92 backdrop-blur-sm"
+            onClick={close}
+          >
+            <div className="min-h-full w-full flex items-center justify-center p-4 pb-safe sm:p-10">
+              <div
+                className="relative max-w-3xl w-full"
+                onClick={(e) => e.stopPropagation()}
               >
-                <Close size={16} />
-              </button>
-              <div className="overflow-hidden rounded-2xl border border-rule-soft bg-black">
-                {selectedItem.videoSrc ? (
-                  <video
-                    src={selectedItem.videoSrc}
-                    poster={selectedItem.src}
-                    className="w-full max-h-[76vh] object-contain bg-black"
-                    controls
-                    autoPlay
-                    playsInline
-                  />
-                ) : (
-                  <img
-                    src={selectedItem.src}
-                    srcSet={selectedItem.srcSet}
-                    sizes="(max-width: 767px) 92vw, 768px"
-                    alt={selectedItem.title.zh}
-                    className="w-full max-h-[76vh] object-contain bg-black"
-                  />
-                )}
-              </div>
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  onClick={close}
+                  className="absolute -top-1 right-0 sm:-top-9 chip w-10 h-10 text-paper/80 hover:text-paper transition-colors cursor-pointer z-10"
+                  aria-label={ui.projects.close}
+                >
+                  <Close size={16} />
+                </button>
+                <div className="overflow-hidden rounded-2xl border border-rule-soft bg-black">
+                  {selectedItem.videoSrc ? (
+                    <video
+                      src={selectedItem.videoSrc}
+                      poster={selectedItem.src}
+                      className="w-full max-h-[76vh] object-contain bg-black"
+                      controls
+                      autoPlay={!reducedMotion}
+                      playsInline
+                    />
+                  ) : (
+                    <img
+                      src={selectedItem.src}
+                      srcSet={selectedItem.srcSet}
+                      sizes="(max-width: 767px) 92vw, 768px"
+                      alt={selectedItem.title[lang]}
+                      className="w-full max-h-[76vh] object-contain bg-black"
+                    />
+                  )}
+                </div>
 
-              {/* Ordered media blocks from the CMS */}
-              <div className="pt-6">
-                <DetailBlocks project={selected?.project} lang={lang} />
-              </div>
+                {/* Ordered media blocks from the CMS */}
+                <div className="pt-6">
+                  <DetailBlocks project={selected?.project} lang={lang} />
+                </div>
 
-              <div className="pt-6">
-                <span className="text-paper text-sm sm:text-base">
-                  {selectedItem.title[lang]}
-                </span>
-                {selected?.project?.year && (
-                  <span className="ml-3 text-xs text-faint">{selected.project.year}</span>
-                )}
+                <div className="pt-6">
+                  <span className="text-paper text-sm sm:text-base">
+                    {selectedItem.title[lang]}
+                  </span>
+                  {selected?.project?.year && (
+                    <span className="ml-3 text-xs text-faint">{selected.project.year}</span>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 };

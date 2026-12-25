@@ -4,6 +4,7 @@ import type { Language } from '../i18n';
 import { useResume, useSettings } from '../ContentContext';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { tweenWillChange } from '../lib/motion';
 import {
   Copy,
   Check,
@@ -50,6 +51,7 @@ const ContactSection: React.FC = () => {
             duration: 1.2,
             ease: 'expo.out',
             stagger: 0.1,
+            ...tweenWillChange,
             scrollTrigger: { trigger: sectionRef.current, start: 'top 75%' }
           }
         );
@@ -244,7 +246,7 @@ const ContactSection: React.FC = () => {
             <div className="eyebrow mb-6">{messageTitleText}</div>
 
             {formSubmitted ? (
-              <div className="border-t border-rule pt-8 space-y-3">
+              <div className="border-t border-rule pt-8 space-y-3" role="status" aria-live="polite">
                 <div className="text-3xl text-paper font-medium">{successTitleText}</div>
                 <div className="text-sm text-muted">{successDescText}</div>
               </div>
@@ -252,9 +254,12 @@ const ContactSection: React.FC = () => {
               <form onSubmit={handleSubmit} className="border-t border-rule pt-8 space-y-7">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
                   <div>
-                    <label className="eyebrow flex items-center gap-2 mb-1"><User size={11} />{ui.contact.nameLabel}</label>
+                    <label htmlFor="contact-name" className="eyebrow flex items-center gap-2 mb-1"><User size={11} />{ui.contact.nameLabel}</label>
                     <input
+                      id="contact-name"
+                      name="name"
                       type="text"
+                      autoComplete="name"
                       required
                       placeholder={ui.contact.namePlaceholder}
                       value={formData.name}
@@ -263,9 +268,12 @@ const ContactSection: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="eyebrow flex items-center gap-2 mb-1"><AtSign size={11} />{emailLabelText}</label>
+                    <label htmlFor="contact-email" className="eyebrow flex items-center gap-2 mb-1"><AtSign size={11} />{emailLabelText}</label>
                     <input
+                      id="contact-email"
+                      name="email"
                       type="email"
+                      autoComplete="email"
                       required
                       placeholder={emailPlaceholderText}
                       value={formData.email}
@@ -277,9 +285,12 @@ const ContactSection: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
                   <div>
-                    <label className="eyebrow flex items-center gap-2 mb-1"><Building size={11} />{ui.contact.brandLabel}</label>
+                    <label htmlFor="contact-brand" className="eyebrow flex items-center gap-2 mb-1"><Building size={11} />{ui.contact.brandLabel}</label>
                     <input
+                      id="contact-brand"
+                      name="organization"
                       type="text"
+                      autoComplete="organization"
                       placeholder={ui.contact.brandPlaceholder}
                       value={formData.brand}
                       onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
@@ -287,9 +298,11 @@ const ContactSection: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="eyebrow flex items-center gap-2 mb-1"><Diamond size={11} />{ui.contact.typeLabel}</label>
+                    <label htmlFor="contact-type" className="eyebrow flex items-center gap-2 mb-1"><Diamond size={11} />{ui.contact.typeLabel}</label>
                     <div className="relative">
                       <select
+                        id="contact-type"
+                        name="inquiry_type"
                         value={formData.budget}
                         onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                         className="field"
@@ -306,8 +319,10 @@ const ContactSection: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="eyebrow flex items-center gap-2 mb-1"><Message size={11} />{ui.contact.detailsLabel}</label>
+                  <label htmlFor="contact-message" className="eyebrow flex items-center gap-2 mb-1"><Message size={11} />{ui.contact.detailsLabel}</label>
                   <textarea
+                    id="contact-message"
+                    name="message"
                     rows={3}
                     required
                     placeholder={ui.contact.detailsPlaceholder}

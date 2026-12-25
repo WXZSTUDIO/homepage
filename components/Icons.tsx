@@ -76,6 +76,10 @@ export const Play = make(
   <path d="M9 5.8v12.4a.6.6 0 0 0 .92.5l9.3-6.2a.6.6 0 0 0 0-1l-9.3-6.2a.6.6 0 0 0-.92.5Z" fill="currentColor" stroke="none" />
 );
 
+export const Pause = make(
+  <path d="M8 5.5h2.8v13H8zm5.2 0H16v13h-2.8z" fill="currentColor" stroke="none" />
+);
+
 /* --- Hardware ----------------------------------------------------- */
 
 export const Camera = make(
